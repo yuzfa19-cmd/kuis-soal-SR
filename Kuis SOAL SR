@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Safety Riding & Budaya Keselamatan (10 Soal)</title>
+  <style>
+    :root {
+      --bg-grad-1: #fef08a;
+      --bg-grad-2: #bae6fd;
+      --bg-grad-3: #fbcfe8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --accent-purple: #7c3aed;
+      --accent-orange: #ea580c;
+      --border: #e2e8f0;
+      --benar-bg: #dcfce7;
+      --benar-text: #166534;
+      --benar-border: #22c55e;
+      --salah-bg: #fee2e2;
+      --salah-text: #991b1b;
+      --salah-border: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2), var(--bg-grad-3));
+      background-size: 200% 200%;
+      animation: bgShift 10s ease infinite alternate;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      gap: 18px;
+    }
+
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    /* Bar skor real-time & timer di bagian atas layar */
+    .top-scoreboard {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 2px solid #ffffff;
+      border-radius: 18px;
+      padding: 12px 20px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+    }
+
+    .top-scoreboard.active {
+      display: flex;
+      animation: fadeIn 0.35s ease-out;
+    }
+
+    .top-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--accent-purple);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .music-toggle-btn {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .music-toggle-btn:hover {
+      background: #e2e8f0;
+      transform: translateY(-1px);
+    }
+
+    .music-toggle-btn.muted {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .timer-pill {
+      background: #e0f2fe;
+      border: 1.5px solid #38bdf8;
+      color: #0369a1;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .timer-pill.warning {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .timer-pill.danger {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #991b1b;
+      animation: pulseTimer 0.7s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseTimer {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .score-pill {
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 7px 16px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.28);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .score-pill.bump {
+      transform: scale(1.16);
+    }
+
+    .card {
+      background: var(--card);
+      width: 100%;
+      max-width: 720px;
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.1);
+      border: 2px solid #f8fafc;
+      animation: fadeIn 0.45s ease-out;
+      margin: auto 0;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Menu Awal */
+    .start-screen.hidden {
+      display: none;
+    }
+
+    .menu-music-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #faf5ff;
+      border: 1.5px solid #e9d5ff;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent-purple);
+      flex-wrap: wrap;
+    }
+
+    .hero-illustration {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid #e0f2fe;
+      margin-bottom: 18px;
+      background: linear-gradient(120deg, #e0f2fe, #fef9c3, #fce7f3);
+      position: relative;
+      min-height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-illustration svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .menu-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .menu-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .menu-subtitle {
+      font-size: 0.98rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .menu-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .menu-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .menu-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .menu-btn-start {
+      background: linear-gradient(135deg, #0284c7, #7c3aed);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(124, 58, 237, 0.25);
+    }
+
+    .menu-btn-bio {
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #f59e0b;
+    }
+
+    /* Panel Biodata Pembuat */
+    .biodata-panel {
+      display: none;
+      background: linear-gradient(135deg, #f0f9ff, #faf5ff);
+      border: 2px solid #ddd6fe;
+      border-radius: 16px;
+      padding: 18px;
+      animation: popIn 0.25s ease-out;
+    }
+
+    .biodata-panel.open {
+      display: block;
+    }
+
+    .bio-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .bio-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      color: #ffffff;
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(236, 72, 153, 0.25);
+    }
+
+    .bio-name {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .bio-role {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent-purple);
+      margin-top: 2px;
+    }
+
+    .bio-desc {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .question-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #dbeafe, #fae8ff);
+      color: var(--accent-purple);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .progress-text {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--accent-orange);
+    }
+
+    h1 {
+      font-size: 1.28rem;
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 0.97rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #f0f9ff;
+      border-color: var(--primary);
+      transform: translateX(4px);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: #e2e8f0;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .option-btn.selected-benar {
+      background: var(--benar-bg);
+      border-color: var(--benar-border);
+    }
+
+    .option-btn.selected-benar .opt-key {
+      background: var(--benar-border);
+      color: #ffffff;
+    }
+
+    .option-btn.selected-salah {
+      background: var(--salah-bg);
+      border-color: var(--salah-border);
+      animation: shake 0.35s ease;
+    }
+
+    .option-btn.selected-salah .opt-key {
+      background: var(--salah-border);
+      color: #ffffff;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .feedback {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      animation: popIn 0.28s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .feedback.benar {
+      display: flex;
+      background: var(--benar-bg);
+      color: var(--benar-text);
+      border: 1.5px solid var(--benar-border);
+    }
+
+    .feedback.salah {
+      display: flex;
+      background: var(--salah-bg);
+      color: var(--salah-text);
+      border: 1.5px solid var(--salah-border);
+    }
+
+    .feedback-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Stiker terompet perayaan */
+    .trumpet-sticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fef9c3;
+      border: 2px solid #facc15;
+      color: #854d0e;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      animation: trumpetBlast 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .trumpet-icon {
+      display: inline-block;
+      font-size: 1.25rem;
+      animation: trumpetWiggle 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes trumpetBlast {
+      0% { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes trumpetWiggle {
+      0% { transform: rotate(-12deg) scale(1); }
+      100% { transform: rotate(14deg) scale(1.12); }
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-result {
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    /* Menu / Modal ketika waktu pengerjaan selesai */
+    .timeup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+
+    .timeup-overlay.active {
+      display: flex;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .timeup-menu {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 22px;
+      padding: 26px;
+      text-align: center;
+      border: 2px solid #fecaca;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+      animation: popIn 0.3s ease-out;
+    }
+
+    .timeup-icon {
+      font-size: 2.3rem;
+      margin-bottom: 10px;
+    }
+
+    .timeup-menu h2 {
+      font-size: 1.3rem;
+      color: #991b1b;
+      margin-bottom: 8px;
+    }
+
+    .timeup-menu p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .timeup-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Halaman hasil akhir ceria & variatif */
+    .result-screen,
+    .question-screen {
+      display: none;
+    }
+
+    .question-screen.active,
+    .result-screen.active {
+      display: block;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    .result-banner {
+      background: linear-gradient(120deg, #ffedd5, #fce7f3, #e0e7ff, #dcfce7);
+      background-size: 250% 250%;
+      animation: bgShift 8s ease infinite alternate;
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+      border: 2px solid #ffffff;
+      margin-bottom: 18px;
+    }
+
+    .celebration-stickers {
+      font-size: 2rem;
+      letter-spacing: 6px;
+      margin-bottom: 8px;
+      display: inline-block;
+      animation: trumpetWiggle 0.85s ease-in-out infinite alternate;
+    }
+
+    .result-score-box {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: var(--accent-purple);
+      margin: 6px 0;
+    }
+
+    .result-status {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-orange);
+    }
+
+    .conclusion-box {
+      background: #f8fafc;
+      border-left: 5px solid var(--accent-purple);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .conclusion-box h2 {
+      font-size: 1.05rem;
+      color: var(--accent-purple);
+      margin-bottom: 8px;
+    }
+
+    .conclusion-box p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .summary-item {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .summary-item.benar {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .summary-item.salah {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .result-footer {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Skor real-time & timer 1 menit di bagian atas layar -->
+  <header class="top-scoreboard" id="top-scoreboard" aria-label="Papan Skor dan Timer">
+    <div class="top-title">
+      <span>🚦</span>
+      <span>Safety Riding Quiz • 10 Soal</span>
+    </div>
+    <div class="top-stats">
+      <button class="music-toggle-btn" id="game-music-btn" type="button">🎵 Musik Petualangan: ON</button>
+      <div class="timer-pill" id="timer-display" aria-live="polite">⏱️ 01:00</div>
+      <div class="score-pill" id="live-score">Skor: 0 Poin</div>
+    </div>
+  </header>
+
+  <main class="card">
+    <!-- Menu Awal Sebelum Bermain -->
+    <section class="start-screen" id="start-screen" aria-label="Menu Awal">
+      <div class="menu-music-bar">
+        <span id="menu-music-status">🎶 Musik Interaktif Semangat Aktif</span>
+        <button class="music-toggle-btn" id="menu-music-btn" type="button">🔊 Musik Menu: ON</button>
+      </div>
+
+      <div class="hero-illustration">
+        <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi pengendara sepeda motor aman dan rambu lalu lintas">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe" />
+              <stop offset="55%" stop-color="#fef9c3" />
+              <stop offset="100%" stop-color="#fce7f3" />
+            </linearGradient>
+          </defs>
+          <rect width="640" height="220" fill="url(#skyGrad)" />
+          <circle cx="555" cy="48" r="24" fill="#fde047" />
+          <path d="M0 165 Q160 135 320 160 T640 150 L640 220 L0 220 Z" fill="#bbf7d0" />
+          <rect x="0" y="166" width="640" height="54" fill="#334155" />
+          <line x1="20" y1="193" x2="620" y2="193" stroke="#f8fafc" stroke-width="4" stroke-dasharray="22 18" />
+
+          <!-- Rambu lalu lintas -->
+          <rect x="78" y="88" width="6" height="78" fill="#64748b" />
+          <circle cx="81" cy="82" r="22" fill="#ffffff" stroke="#ef4444" stroke-width="5" />
+          <text x="81" y="88" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">40</text>
+
+          <rect x="540" y="92" width="6" height="74" fill="#64748b" />
+          <polygon points="540,62 562,102 518,102" fill="#fef08a" stroke="#f59e0b" stroke-width="4" />
+          <text x="540" y="95" text-anchor="middle" font-size="14" font-weight="900" fill="#92400e">!</text>
+
+          <!-- Sepeda motor & pengendara berhelm -->
+          <circle cx="268" cy="176" r="22" fill="#0f172a" stroke="#94a3b8" stroke-width="4" />
+          <circle cx="268" cy="176" r="8" fill="#cbd5e1" />
+          <circle cx="378" cy="176" r="22" fill="#0f172a" stroke="#94a3b8" stroke-width="4" />
+          <circle cx="378" cy="176" r="8" fill="#cbd5e1" />
+
+          <path d="M268 176 L310 144 L362 144 L378 176" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M298 144 L318 120 L356 120 L368 144" fill="#0284c7" />
+          <path d="M352 120 L364 96 L380 96" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round" />
+
+          <!-- Pengendara -->
+          <path d="M312 120 L324 84 L348 84 L354 114" fill="#7c3aed" stroke="#5b21b6" stroke-width="2" stroke-linejoin="round" />
+          <line x1="342" y1="90" x2="364" y2="96" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" />
+          <circle cx="336" cy="64" r="17" fill="#fde68a" />
+          <path d="M318 63 A18 18 0 0 1 354 63 Z" fill="#ef4444" />
+          <rect x="331" y="58" width="21" height="8" rx="4" fill="#38bdf8" opacity="0.9" />
+        </svg>
+      </div>
+
+      <div class="menu-header">
+        <span class="badge">SMK • Budaya Keselamatan &amp; Safety Riding • 10 Soal</span>
+        <h1 class="menu-title" style="margin-bottom: 6px;">Kuis Interaktif Safety Riding</h1>
+        <p class="menu-subtitle">
+          Kerjakan 10 soal pilihan ganda (masing-masing 1 menit, +10 poin per jawaban benar) dan raih skor maksimal 100 poin!
+        </p>
+      </div>
+
+      <div class="menu-actions">
+        <button class="menu-btn menu-btn-start" id="start-game-btn" type="button">
+          <span>🚀</span>
+          <span>Mulai Permainan</span>
+        </button>
+        <button class="menu-btn menu-btn-bio" id="toggle-bio-btn" type="button" aria-expanded="false" aria-controls="biodata-panel">
+          <span>👤</span>
+          <span>Biodata Pembuat</span>
+        </button>
+      </div>
+
+      <div class="biodata-panel" id="biodata-panel">
+        <div class="bio-top">
+          <div class="bio-avatar" aria-hidden="true">🏍️</div>
+          <div>
+            <div class="bio-name">Yusufa Imadudin Assaf</div>
+            <div class="bio-role">Instruktur Safety Riding Tingkat Nasional</div>
+          </div>
+        </div>
+        <p class="bio-desc">
+          Pengembang media pembelajaran interaktif Budaya Keselamatan dan Safety Riding untuk membantu siswa SMK
+          membangun kebiasaan berkendara yang aman, tertib, dan peduli keselamatan di jalan raya.
+        </p>
+      </div>
+    </section>
+
+    <!-- Halaman Soal (Game Utama) -->
+    <section class="question-screen" id="question-screen">
+      <div class="question-meta-row">
+        <span class="badge">Budaya Keselamatan &amp; Safety Riding • +10 Poin</span>
+        <span class="progress-text" id="question-progress">Soal 1 dari 10</span>
+      </div>
+
+      <h1 id="question-text"></h1>
+
+      <div class="options" id="options-container"></div>
+
+      <div class="feedback" id="feedback-box" role="alert" aria-live="polite">
+        <div class="feedback-left">
+          <span id="feedback-text"></span>
+          <span class="trumpet-sticker" id="trumpet-sticker" style="display: none;">
+            <span class="trumpet-icon">🎺</span>
+            <span>Horee! +10 Poin!</span>
+          </span>
+        </div>
+        <div class="action-group">
+          <button class="btn btn-primary" id="next-question-btn" type="button">Soal Berikutnya</button>
+          <button class="btn btn-result" id="to-result-btn" type="button">Lihat Hasil Akhir</button>
+          <button class="btn btn-secondary" id="reset-btn" type="button">Ulangi Soal</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Halaman Hasil Akhir -->
+    <section class="result-screen" id="result-screen" aria-label="Hasil Akhir">
+      <div class="result-banner">
+        <div class="celebration-stickers" id="result-stickers">🎺🎉🚦</div>
+        <div>Hasil Akhir Kuis (10 Soal)</div>
+        <div class="result-score-box" id="final-score">0 / 100 Poin</div>
+        <div class="result-status" id="result-remark">Siap berlatih lagi!</div>
+      </div>
+
+      <div class="conclusion-box">
+        <h2>Kesimpulan Pembelajaran</h2>
+        <p id="conclusion-text">
+          Budaya keselamatan dan safety riding menuntut kesiapan diri serta perlengkapan pelindung yang standar,
+          pemeriksaan kondisi kendaraan sebelum jalan, kemampuan membaca situasi lalu lintas dan titik buta (blind spot),
+          serta pengendalian emosi dan kecepatan agar perjalanan selalu aman bagi diri sendiri dan pengguna jalan lain.
+        </p>
+      </div>
+
+      <div class="summary-list" id="summary-list" aria-label="Ringkasan Jawaban 10 Soal"></div>
+
+      <div class="result-footer">
+        <button class="btn btn-secondary" id="back-to-menu-btn" type="button">Menu Awal</button>
+        <button class="btn btn-primary" id="play-again-btn" type="button">Main Lagi</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Menu muncul ketika waktu 1 menit habis -->
+  <div class="timeup-overlay" id="timeup-overlay" role="dialog" aria-modal="true" aria-labelledby="timeup-title">
+    <div class="timeup-menu">
+      <div class="timeup-icon">⏰</div>
+      <h2 id="timeup-title">waktu pengerjaan selesai</h2>
+      <p>Durasi 1 menit untuk soal ini telah berakhir. Anda dapat lanjut ke soal berikutnya, melihat hasil akhir, atau mengulang soal.</p>
+      <div class="timeup-actions">
+        <button class="btn btn-primary" id="timeup-next-btn" type="button">Soal Berikutnya</button>
+        <button class="btn btn-result" id="timeup-result-btn" type="button">Lihat Hasil Akhir</button>
+        <button class="btn btn-secondary" id="timeup-retry-btn" type="button">Ulangi Soal</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        question: "Saat berkendara sepeda motor dan hendak berbelok ke kiri di persimpangan, tindakan keselamatan yang paling tepat adalah...",
+        options: [
+          "Menyalakan lampu sein kiri sejak jauh sebelum belok, cek spion, lalu ambil posisi lajur kiri",
+          "Langsung memotong jalur dari sisi kanan tanpa melihat spion agar cepat sampai",
+          "Membunyikan klakson terus-menerus tanpa menyalakan lampu sein",
+          "Menambah kecepatan agar kendaraan di belakang tidak sempat menyalip",
+          "Menoleh ke belakang sambil melepas satu tangan dari setang"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "Perlengkapan berkendara dasar (riding gear) yang wajib digunakan pengendara sepeda motor untuk melindungi kepala adalah...",
+        options: [
+          "Topi kain ringan agar tidak gerah di jalan",
+          "Helm berstandar SNI yang terpasang dan dikunci dengan benar",
+          "Penutup kepala kain tipis untuk menghindari debu saja",
+          "Helm proyek tanpa tali pengikat dagu",
+          "Kacamata hitam tanpa pelindung kepala"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "Pemeriksaan kendaraan sebelum berkendara (PRE-RIDE CHECK) yang benar meliputi pengecekan...",
+        options: [
+          "Klakson, warna bodi motor, dan stiker komunitas",
+          "Tekanan angin ban, fungsi rem depan-belakang, lampu, spion, dan bahan bakar",
+          "Suara knalpot racing dan kebersihan jok saja",
+          "Ketinggian suspensi belakang tanpa mengecek rem",
+          "Aksesoris tambahan pada setang kemudi"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "Apa yang dimaksud dengan 'blind spot' (titik buta) saat mengendarai sepeda motor?",
+        options: [
+          "Area jalan yang lurus dan memiliki penerangan lampu jalan penuh",
+          "Jarak aman pengereman saat jalan kering",
+          "Area di sekitar kendaraan yang tidak terlihat langsung oleh mata pengendara maupun spion",
+          "Jalur khusus sepeda motor di sisi kiri jalan",
+          "Lampu indikator sein pada panel speedometer"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "Sikap berkendara defensif (defensive riding) saat melihat genangan air atau jalan licin akibat hujan adalah...",
+        options: [
+          "Mengerem mendadak tepat di atas genangan air",
+          "Memiringkan motor tajam sambil menarik gas penuh",
+          "Mengurangi kecepatan, menjaga jarak aman, dan menghindari pengereman mendadak",
+          "Menyalip kendaraan besar dari sisi kiri dalam jarak sangat dekat",
+          "Mematikan lampu utama agar aki lebih hemat"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "Posisi duduk dan tangan yang ergonomis saat mengendarai sepeda motor adalah...",
+        options: [
+          "Siku sedikit ditekuk (rileks), punggung tidak terlalu kaku, dan jari siap mengoperasikan tuas rem/kopling",
+          "Tangan lurus terkunci kaku dan duduk di paling ujung belakang jok",
+          "Satu tangan di saku celana agar lebih santai",
+          "Membungkuk penuh menempel tangki sepanjang perjalanan",
+          "Kaki diangkat ke pijakan penumpang saat melaju"
+        ],
+        correctIndex: 0
+      },
+      {
+        question: "Fungsi utama menjaga jarak aman (safe following distance) dengan kendaraan di depan adalah...",
+        options: [
+          "Agar kendaraan lain bisa menyalip dengan bebas tanpa antre",
+          "Memberi waktu reaksi dan jarak pengereman cukup jika kendaraan di depan berhenti mendadak",
+          "Mengurangi penggunaan lampu sein saat berpindah lajur",
+          "Membuat perjalanan terasa lebih lambat agar hemat bensin",
+          "Menghindari penggunaan klakson di jalan raya"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "Ketika melewati area sekolah atau keramaian pejalan kaki, perilaku yang mencerminkan budaya keselamatan adalah...",
+        options: [
+          "Membunyikan klakson keras agar pejalan kaki menyingkir cepat",
+          "Mempertahankan kecepatan tinggi karena jalan sedang ramai",
+          "Mewaspadai pergerakan anak-anak/pejalan kaki, menurunkan kecepatan, dan siap berhenti",
+          "Berkendara zig-zag di antara pejalan kaki",
+          "Mengabaikan rambu zona selamat sekolah"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "Mengapa berkendara sambil menggunakan ponsel atau mendengarkan musik dengan volume keras sangat berbahaya?",
+        options: [
+          "Karena membuat baterai ponsel cepat habis",
+          "Karena mengalihkan perhatian visual, kognitif, serta mengurangi kepekaan suara lalu lintas sekitar",
+          "Karena membuat lampu sein menjadi tidak berfungsi",
+          "Karena menambah berat kendaraan secara signifikan",
+          "Karena membuat ban lebih cepat botak"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "Budaya keselamatan di lingkungan SMK dan jalan raya akan terwujud secara nyata apabila siswa...",
+        options: [
+          "Mematuhi aturan keselamatan hanya saat ada razia atau diawasi guru",
+          "Mengutamakan kecepatan agar selalu paling dulu sampai tujuan",
+          "Menjadikan keselamatan sebagai kebiasaan sadar diri setiap saat, baik saat diawasi maupun tidak",
+          "Memodifikasi bagian penting keselamatan demi gaya semata",
+          "Mengabaikan kondisi fisik saat mengantuk atau lelah"
+        ],
+        correctIndex: 2
+      }
+    ];
+
+    const POINTS_PER_CORRECT = 10;
+    const DURATION_SECONDS = 60; // 1 menit per soal
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timeLeft = DURATION_SECONDS;
+    let timerId = null;
+    let answersLog = []; // { answered: boolean, isCorrect: boolean, chosenIndex: number | null }
+
+    // Mesin musik interaktif menu awal & instrumen petualangan saat soal
+    const MusicEngine = (() => {
+      let ctx = null;
+      let mode = null; // 'menu' | 'adventure' | null
+      let loopId = null;
+      let step = 0;
+      let enabled = true;
+      let interactiveBoost = 0;
+
+      function ensureContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!ctx) {
+          ctx = new AudioCtx();
+        }
+        if (ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, duration, type = "triangle", volume = 0.08, delay = 0, slideTo = null) {
+        if (!enabled || !freq) return;
+        const audio = ensureContext();
+        if (!audio) return;
+
+        const now = audio.currentTime + delay;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.0008, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audio.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      const menuMelody = [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 783.99];
+      const menuBass = [130.81, 130.81, 196.0, 196.0, 220.0, 220.0, 174.61, 196.0];
+
+      const adventureLead = [
+        440.0, 523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 0,
+        523.25, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 587.33
+      ];
+      const adventureArp = [
+        220.0, 329.63, 440.0, 329.63,
+        196.0, 293.66, 392.0, 293.66,
+        261.63, 392.0, 523.25, 392.0,
+        293.66, 440.0, 587.33, 440.0
+      ];
+      const adventureBass = [110.0, 110.0, 98.0, 98.0, 130.81, 130.81, 146.83, 146.83];
+
+      function tick() {
+        if (!enabled || !mode) return;
+
+        if (mode === "menu") {
+          const i = step % menuMelody.length;
+          const transpose = interactiveBoost > 0 ? 1.059463 : 1;
+          if (interactiveBoost > 0) interactiveBoost -= 1;
+
+          playTone(menuMelody[i] * transpose, 0.16, "triangle", 0.085, 0);
+          if (step % 2 === 0) {
+            playTone(menuBass[i] * transpose, 0.24, "sine", 0.09, 0);
+          }
+          playTone(1046.5 * transpose, 0.06, "sine", 0.03, 0.08);
+        } else if (mode === "adventure") {
+          const i = step % adventureLead.length;
+          const b = step % adventureBass.length;
+
+          if (adventureLead[i] > 0) {
+            playTone(adventureLead[i], 0.22, "sawtooth", 0.045, 0);
+            playTone(adventureLead[i] * 0.5, 0.22, "triangle", 0.055, 0);
+          }
+          playTone(adventureArp[i], 0.12, "triangle", 0.05, 0.03);
+          if (step % 2 === 0) {
+            playTone(adventureBass[b], 0.25, "sine", 0.095, 0);
+          }
+        }
+
+        step += 1;
+      }
+
+      function setMode(newMode) {
+        mode = newMode;
+        step = 0;
+        clearInterval(loopId);
+        if (!mode || !enabled) return;
+
+        const intervalMs = mode === "menu" ? 240 : 210;
+        tick();
+        loopId = setInterval(tick, intervalMs);
+      }
+
+      function triggerMenuInteraction() {
+        if (!enabled || mode !== "menu") return;
+        ensureContext();
+        interactiveBoost = 4;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        const n = notes[Math.floor(Math.random() * notes.length)];
+        playTone(n, 0.16, "triangle", 0.11, 0, n * 1.12);
+      }
+
+      function setEnabled(val) {
+        enabled = val;
+        if (!enabled) {
+          clearInterval(loopId);
+          loopId = null;
+        } else if (mode) {
+          setMode(mode);
+        }
+      }
+
+      function isEnabled() {
+        return enabled;
+      }
+
+      return {
+        setMode,
+        triggerMenuInteraction,
+        setEnabled,
+        isEnabled,
+        ensureContext
+      };
+    })();
+
+    const topScoreboard = document.getElementById("top-scoreboard");
+    const startScreen = document.getElementById("start-screen");
+    const startGameBtn = document.getElementById("start-game-btn");
+    const toggleBioBtn = document.getElementById("toggle-bio-btn");
+    const biodataPanel = document.getElementById("biodata-panel");
+    const menuMusicBtn = document.getElementById("menu-music-btn");
+    const menuMusicStatus = document.getElementById("menu-music-status");
+    const gameMusicBtn = document.getElementById("game-music-btn");
+
+    const timerDisplay = document.getElementById("timer-display");
+    const liveScoreEl = document.getElementById("live-score");
+    const questionProgressEl = document.getElementById("question-progress");
+    const questionTextEl = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackText = document.getElementById("feedback-text");
+    const trumpetSticker = document.getElementById("trumpet-sticker");
+    const nextQuestionBtn = document.getElementById("next-question-btn");
+    const toResultBtn = document.getElementById("to-result-btn");
+    const resetBtn = document.getElementById("reset-btn");
+
+    const questionScreen = document.getElementById("question-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const finalScoreEl = document.getElementById("final-score");
+    const resultRemarkEl = document.getElementById("result-remark");
+    const resultStickersEl = document.getElementById("result-stickers");
+    const summaryListEl = document.getElementById("summary-list");
+    const playAgainBtn = document.getElementById("play-again-btn");
+    const backToMenuBtn = document.getElementById("back-to-menu-btn");
+
+    const timeupOverlay = document.getElementById("timeup-overlay");
+    const timeupNextBtn = document.getElementById("timeup-next-btn");
+    const timeupResultBtn = document.getElementById("timeup-result-btn");
+    const timeupRetryBtn = document.getElementById("timeup-retry-btn");
+
+    function syncMusicButtons() {
+      const on = MusicEngine.isEnabled();
+      menuMusicBtn.textContent = on ? "🔊 Musik Menu: ON" : "🔇 Musik Menu: OFF";
+      menuMusicBtn.classList.toggle("muted", !on);
+      menuMusicStatus.textContent = on
+        ? "🎶 Musik Interaktif Semangat Aktif"
+        : "🔇 Musik Menu Dinonaktifkan";
+
+      gameMusicBtn.textContent = on ? "🎵 Musik Petualangan: ON" : "🔇 Musik Petualangan: OFF";
+      gameMusicBtn.classList.toggle("muted", !on);
+    }
+
+    menuMusicBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      MusicEngine.setEnabled(!MusicEngine.isEnabled());
+      syncMusicButtons();
+    });
+
+    gameMusicBtn.addEventListener("click", () => {
+      MusicEngine.setEnabled(!MusicEngine.isEnabled());
+      syncMusicButtons();
+    });
+
+    startScreen.addEventListener("pointerdown", () => {
+      if (MusicEngine.isEnabled()) {
+        MusicEngine.ensureContext();
+        MusicEngine.setMode("menu");
+        MusicEngine.triggerMenuInteraction();
+      }
+    });
+
+    toggleBioBtn.addEventListener("click", () => {
+      const isOpen = biodataPanel.classList.toggle("open");
+      toggleBioBtn.setAttribute("aria-expanded", String(isOpen));
+      MusicEngine.triggerMenuInteraction();
+    });
+
+    function playHoreeSound() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("Horeeeee!");
+        utter.lang = "id-ID";
+        utter.pitch = 1.5;
+        utter.rate = 0.85;
+        utter.volume = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [
+          { freq: 523.25, start: 0.0, dur: 0.22 },
+          { freq: 659.25, start: 0.18, dur: 0.22 },
+          { freq: 783.99, start: 0.36, dur: 0.24 },
+          { freq: 1046.5, start: 0.56, dur: 0.85 }
+        ];
+        notes.forEach((n) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = n.freq;
+
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + n.start);
+          gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + n.start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + n.start + n.dur);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + n.start);
+          osc.stop(ctx.currentTime + n.start + n.dur);
+        });
+      } catch (e) {
+        // Abaikan jika audio diblokir browser
+      }
+    }
+
+    function playSadSound() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance("yah... Salaaah...");
+        utter.lang = "id-ID";
+        utter.pitch = 0.62;
+        utter.rate = 0.68;
+        utter.volume = 0.92;
+        window.speechSynthesis.speak(utter);
+      }
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const glides = [
+          { startFreq: 392.0, endFreq: 349.23, start: 0.0, dur: 0.35 },
+          { startFreq: 349.23, endFreq: 293.66, start: 0.32, dur: 0.42 },
+          { startFreq: 293.66, endFreq: 220.0, start: 0.72, dur: 0.85 }
+        ];
+        glides.forEach((g) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+
+          const t0 = ctx.currentTime + g.start;
+          const t1 = t0 + g.dur;
+          osc.frequency.setValueAtTime(g.startFreq, t0);
+          osc.frequency.exponentialRampToValueAtTime(g.endFreq, t1);
+
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.exponentialRampToValueAtTime(0.18, t0 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, t1);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t1);
+        });
+      } catch (e) {
+        // Abaikan jika audio diblokir browser
+      }
+    }
+
+    function formatTime(sec) {
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function updateTimerDisplay() {
+      timerDisplay.textContent = `⏱️ ${formatTime(timeLeft)}`;
+      timerDisplay.classList.remove("warning", "danger");
+      if (timeLeft <= 10) {
+        timerDisplay.classList.add("danger");
+      } else if (timeLeft <= 20) {
+        timerDisplay.classList.add("warning");
+      }
+    }
+
+    function stopTimer() {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeLeft = DURATION_SECONDS;
+      updateTimerDisplay();
+
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        updateTimerDisplay();
+
+        if (timeLeft <= 0) {
+          stopTimer();
+          MusicEngine.setMode(null);
+          const allBtns = optionsContainer.querySelectorAll(".option-btn");
+          allBtns.forEach((b) => {
+            b.disabled = true;
+          });
+          timeupNextBtn.textContent = currentQuestionIndex < QUESTIONS.length - 1
+            ? "Soal Berikutnya"
+            : "Lihat Hasil Akhir";
+          timeupOverlay.classList.add("active");
+        }
+      }, 1000);
+    }
+
+    function recalculateScore() {
+      score = answersLog.reduce((sum, item) => sum + (item.isCorrect ? POINTS_PER_CORRECT : 0), 0);
+    }
+
+    function updateScoreDisplay(animate = false) {
+      liveScoreEl.textContent = `Skor: ${score} Poin`;
+      if (animate) {
+        liveScoreEl.classList.remove("bump");
+        void liveScoreEl.offsetWidth;
+        liveScoreEl.classList.add("bump");
+      }
+    }
+
+    function renderQuestion(index, withTimer = true) {
+      currentQuestionIndex = index;
+      const q = QUESTIONS[index];
+      const prev = answersLog[index];
+      const keys = ["A", "B", "C", "D", "E"];
+
+      timeupOverlay.classList.remove("active");
+      questionProgressEl.textContent = `Soal ${index + 1} dari ${QUESTIONS.length}`;
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = "";
+
+      feedbackBox.classList.remove("benar", "salah");
+      feedbackText.textContent = "";
+      trumpetSticker.style.display = "none";
+
+      nextQuestionBtn.textContent = index < QUESTIONS.length - 1
+        ? "Soal Berikutnya"
+        : "Selesai & Lihat Hasil";
+
+      q.options.forEach((optText, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.dataset.index = String(optIdx);
+
+        const keySpan = document.createElement("span");
+        keySpan.className = "opt-key";
+        keySpan.textContent = keys[optIdx];
+
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = optText;
+
+        btn.appendChild(keySpan);
+        btn.appendChild(labelSpan);
+
+        if (prev && prev.answered) {
+          btn.disabled = true;
+          if (optIdx === prev.chosenIndex) {
+            btn.classList.add(prev.isCorrect ? "selected-benar" : "selected-salah");
+          }
+        }
+
+        btn.addEventListener("click", () => handleSelectOption(optIdx, btn));
+        optionsContainer.appendChild(btn);
+      });
+
+      if (prev && prev.answered) {
+        feedbackBox.classList.add(prev.isCorrect ? "benar" : "salah");
+        feedbackText.textContent = prev.isCorrect ? "Benar" : "Salah";
+        trumpetSticker.style.display = prev.isCorrect ? "inline-flex" : "none";
+      }
+
+      if (withTimer) {
+        MusicEngine.setMode("adventure");
+        startTimer();
+      }
+    }
+
+    function handleSelectOption(chosenIndex, clickedBtn) {
+      if (timeLeft <= 0) return;
+
+      const q = QUESTIONS[currentQuestionIndex];
+      const isCorrect = chosenIndex === q.correctIndex;
+      const prev = answersLog[currentQuestionIndex];
+
+      if (prev && prev.answered && prev.isCorrect) {
+        score -= POINTS_PER_CORRECT;
+      }
+
+      answersLog[currentQuestionIndex] = {
+        answered: true,
+        isCorrect,
+        chosenIndex
+      };
+
+      if (isCorrect) {
+        score += POINTS_PER_CORRECT;
+      }
+
+      updateScoreDisplay(isCorrect);
+
+      const allBtns = optionsContainer.querySelectorAll(".option-btn");
+      allBtns.forEach((b) => {
+        b.disabled = true;
+        b.classList.remove("selected-benar", "selected-salah");
+      });
+
+      feedbackBox.classList.remove("benar", "salah");
+
+      if (isCorrect) {
+        playHoreeSound();
+        clickedBtn.classList.add("selected-benar");
+        feedbackBox.classList.add("benar");
+        feedbackText.textContent = "Benar";
+        trumpetSticker.style.display = "inline-flex";
+      } else {
+        playSadSound();
+        clickedBtn.classList.add("selected-salah");
+        feedbackBox.classList.add("salah");
+        feedbackText.textContent = "Salah";
+        trumpetSticker.style.display = "none";
+      }
+    }
+
+    function initAnswersLog() {
+      answersLog = QUESTIONS.map(() => ({
+        answered: false,
+        isCorrect: false,
+        chosenIndex: null
+      }));
+      score = 0;
+      updateScoreDisplay(false);
+    }
+
+    function startMainGame() {
+      initAnswersLog();
+      startScreen.classList.add("hidden");
+      resultScreen.classList.remove("active");
+      questionScreen.classList.add("active");
+      topScoreboard.classList.add("active");
+      renderQuestion(0, true);
+    }
+
+    startGameBtn.addEventListener("click", startMainGame);
+
+    function goToNextQuestion() {
+      timeupOverlay.classList.remove("active");
+      if (currentQuestionIndex < QUESTIONS.length - 1) {
+        renderQuestion(currentQuestionIndex + 1, true);
+      } else {
+        openResultScreen();
+      }
+    }
+
+    nextQuestionBtn.addEventListener("click", goToNextQuestion);
+
+    timeupNextBtn.addEventListener("click", () => {
+      if (currentQuestionIndex < QUESTIONS.length - 1) {
+        renderQuestion(currentQuestionIndex + 1, true);
+      } else {
+        openResultScreen();
+      }
+    });
+
+    function openResultScreen() {
+      stopTimer();
+      MusicEngine.setMode(null);
+      timeupOverlay.classList.remove("active");
+      recalculateScore();
+
+      const maxScore = QUESTIONS.length * POINTS_PER_CORRECT;
+      finalScoreEl.textContent = `${score} / ${maxScore} Poin`;
+
+      if (score >= 80) {
+        resultStickersEl.textContent = "🎺🎉🏆";
+        resultRemarkEl.textContent = "Luar biasa! Pemahaman safety riding kamu sangat mantap!";
+      } else if (score >= 50) {
+        resultStickersEl.textContent = "🎺🚦👍";
+        resultRemarkEl.textContent = "Bagus! Terus latih kebiasaan berkendara aman setiap hari!";
+      } else {
+        resultStickersEl.textContent = "🚦💡📚";
+        resultRemarkEl.textContent = "Ayo pelajari kembali materi safety riding dan coba lagi!";
+      }
+
+      const keys = ["A", "B", "C", "D", "E"];
+      summaryListEl.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const log = answersLog[idx];
+        const item = document.createElement("div");
+        item.className = "summary-item";
+
+        let statusText = "Belum dijawab";
+        if (log && log.answered) {
+          item.classList.add(log.isCorrect ? "benar" : "salah");
+          const chosenKey = keys[log.chosenIndex] ?? "-";
+          statusText = log.isCorrect
+            ? `Benar (${chosenKey}) • +10`
+            : `Salah (${chosenKey}) • 0`;
+        }
+
+        const leftDiv = document.createElement("div");
+        leftDiv.textContent = `${idx + 1}. ${q.question}`;
+
+        const rightSpan = document.createElement("strong");
+        rightSpan.style.flexShrink = "0";
+        rightSpan.textContent = statusText;
+
+        item.appendChild(leftDiv);
+        item.appendChild(rightSpan);
+        summaryListEl.appendChild(item);
+      });
+
+      questionScreen.classList.remove("active");
+      resultScreen.classList.add("active");
+    }
+
+    function resetCurrentQuestion() {
+      const prev = answersLog[currentQuestionIndex];
+      if (prev && prev.answered && prev.isCorrect) {
+        score -= POINTS_PER_CORRECT;
+        updateScoreDisplay(false);
+      }
+      answersLog[currentQuestionIndex] = {
+        answered: false,
+        isCorrect: false,
+        chosenIndex: null
+      };
+      renderQuestion(currentQuestionIndex, true);
+    }
+
+    resetBtn.addEventListener("click", resetCurrentQuestion);
+    timeupRetryBtn.addEventListener("click", resetCurrentQuestion);
+    toResultBtn.addEventListener("click", openResultScreen);
+    timeupResultBtn.addEventListener("click", openResultScreen);
+
+    playAgainBtn.addEventListener("click", startMainGame);
+
+    backToMenuBtn.addEventListener("click", () => {
+      stopTimer();
+      timeupOverlay.classList.remove("active");
+      initAnswersLog();
+      resultScreen.classList.remove("active");
+      questionScreen.classList.remove("active");
+      topScoreboard.classList.remove("active");
+      startScreen.classList.remove("hidden");
+      MusicEngine.setMode("menu");
+    });
+
+    syncMusicButtons();
+    MusicEngine.setMode("menu");
+  </script>
+</body>
+</html>
